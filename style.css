@@ -1,0 +1,109 @@
+const { jsPDF } = window.jspdf;
+
+async function generarPDF() {
+
+  const cantidad = parseInt(document.getElementById("cantidad").value);
+  const anchoCm = parseFloat(document.getElementById("anchoCm").value);
+  const altoCm = parseFloat(document.getElementById("altoCm").value);
+  const tamano = parseInt(document.getElementById("tamano").value);
+  const fondo = document.getElementById("fondo").value;
+  const forma = document.getElementById("forma").value;
+
+  const margenCm = 0.5;
+  const espacioCm = 0.3;
+
+  const anchoCarta = 21.6;
+  const altoCarta = 27.9;
+
+  const columnas = Math.floor((anchoCarta - margenCm * 2 + espacioCm) / (anchoCm + espacioCm));
+  const filas = Math.floor((altoCarta - margenCm * 2 + espacioCm) / (altoCm + espacioCm));
+
+  const maxPorHoja = columnas * filas;
+
+  const pdf = new jsPDF({ unit: "cm", format: "letter" });
+
+  let restantes = cantidad;
+  let pagina = 0;
+
+  while (restantes > 0) {
+
+    if (pagina > 0) pdf.addPage();
+
+    let porHoja = Math.min(maxPorHoja, restantes);
+
+    for (let i = 0; i < porHoja; i++) {
+
+      const x = margenCm + (i % columnas) * (anchoCm + espacioCm);
+      const y = margenCm + Math.floor(i / columnas) * (altoCm + espacioCm);
+
+      await dibujarTabla(pdf, x, y, anchoCm, altoCm, tamano, fondo, forma);
+    }
+
+    restantes -= porHoja;
+    pagina++;
+  }
+
+  pdf.save("loteria.pdf");
+}
+
+function dibujarTabla(pdf, x, y, ancho, alto, tamano, fondo, forma) {
+
+  return new Promise((resolve) => {
+
+    // Fondo
+    if (fondo === "beige") pdf.setFillColor(245, 222, 179);
+    else if (fondo === "azul") pdf.setFillColor(200, 220, 255);
+    else pdf.setFillColor(255, 255, 255);
+
+    pdf.rect(x, y, ancho, alto, "F");
+
+    const total = tamano * tamano;
+    const cartas = [];
+
+    while (cartas.length < total) {
+      let n = Math.floor(Math.random() * 54) + 1;
+      if (!cartas.includes(n)) cartas.push(n);
+    }
+
+    const celdaW = ancho / tamano;
+    const celdaH = alto / tamano;
+
+    let cargadas = 0;
+
+    cartas.forEach((num, i) => {
+
+      const img = new Image();
+      img.src = `imagenes/${num}.jpg`;
+
+      img.onload = function () {
+
+        const col = i % tamano;
+        const row = Math.floor(i / tamano);
+
+        const posX = x + col * celdaW;
+        const posY = y + row * celdaH;
+
+        if (forma === "circulo") {
+          pdf.circle(
+            posX + celdaW / 2,
+            posY + celdaH / 2,
+            celdaW / 2,
+            "S"
+          );
+        }
+
+        pdf.addImage(
+          img,
+          "JPEG",
+          posX,
+          posY,
+          celdaW,
+          celdaH
+        );
+
+        cargadas++;
+        if (cargadas === total) resolve();
+      };
+    });
+  });
+}

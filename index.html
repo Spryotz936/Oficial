@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Lotería PRO</title>
+</head>
+<body>
+
+<h2>Generador de Lotería</h2>
+
+<label>Cantidad de tablas:</label>
+<input type="number" id="cantidad" value="10"><br><br>
+
+<label>Tamaño:</label>
+<select id="tamano">
+  <option value="3">3x3</option>
+  <option value="4">4x4</option>
+  <option value="5">5x5</option>
+  <option value="6">6x6</option>
+</select><br><br>
+
+<label>Forma:</label>
+<select id="forma">
+  <option value="cuadrado">Cuadrado</option>
+  <option value="circulo">Círculo</option>
+  <option value="rectangulo">Rectángulo vertical</option>
+</select><br><br>
+
+<label>Fondo:</label>
+<select id="fondo">
+  <option value="blanco">Blanco</option>
+  <option value="gris">Gris</option>
+  <option value="negro">Negro</option>
+  <option value="rojo">Rojo</option>
+  <option value="naranja">Naranja</option>
+  <option value="rosa">Rosa</option>
+  <option value="azul">Azul</option>
+  <option value="verde">Verde</option>
+  <option value="morado">Morado</option>
+  <option value="neon">Neón</option>
+  <option value="textura">Textura</option>
+</select><br><br>
+
+<label>Modo:</label>
+<select id="modo">
+  <option value="auto">Automático</option>
+  <option value="manual">Manual</option>
+</select><br><br>
+
+<label>Ancho tabla (cm):</label>
+<input type="number" id="ancho" value="6"><br><br>
+
+<label>Alto tabla (cm):</label>
+<input type="number" id="alto" value="6"><br><br>
+
+<label>Espacio entre tablas (mm):</label>
+<input type="number" id="espacio" value="5"><br><br>
+
+<label>
+  <input type="checkbox" id="borde" checked>
+  Dibujar borde de corte
+</label><br><br>
+
+<button onclick="generarPDF()">Generar PDF</button>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="script.js"></script>
+
+</body>
+</html>
